@@ -1,0 +1,6 @@
+node_modules/
+expenses.db
+test.db
+receipts/
+.env
+npm-debug.log*
