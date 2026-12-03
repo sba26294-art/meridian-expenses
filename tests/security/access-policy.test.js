@@ -54,8 +54,7 @@ async function agentFor(who) {
   // Anonymous visitor skips login step
   if (who !== 'anon') {
     // Submitting login form as a browser would, storing the resulting session cookie on this agent
-    // eslint-disable-next-line security/detect-object-injection -- `who` is  hardcoded literal passed by our own test code 
-	// (e.g. 'jdoe'), never external input. Reviewed 2026-12-03.
+    // eslint-disable-next-line security/detect-object-injection -- `who` is  hardcoded literal passed by our own test code (e.g. 'jdoe'), never external input. Reviewed 2026-12-03.
     await agent.post('/login').type('form').send(USERS[who]);
   }
   return agent;
