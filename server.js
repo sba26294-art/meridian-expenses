@@ -11,7 +11,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-// reverting to exec to re introduce the vulnerability (CWE-78)
+// Vulnerable code introduced now fixed again (CWE-78)
 const { exec } = require('child_process');
 const path = require('path');
 const Database = require('better-sqlite3');
@@ -117,11 +117,11 @@ app.get('/receipt', requireAuth, (req, res) => {
   res.sendFile(path.join(__dirname, 'receipts', safeName));
 });
 
-// Reverted to vulnerable code to re introduce vulnerability
+// Vulnerable code introduced now fixed again
 app.get('/export', requireAuth, (req, res) => {
-  const month = req.query.month || '2026-09';
-  const out = `/tmp/expenses-${month}.csv`;
-  exec(`sqlite3 ${DB_PATH} '.mode csv' '.once ${out}' 'SELECT * FROM claims'`, (err) => {
+  const month = /^[0-9]{4}-[0-9]{2}$/.test(req.query.month || '') ? req.query.month : '2026-09';
+  const out = path.join('/tmp', `expenses-${month}.csv`);
+  execFile('sqlite3', [DB_PATH, '.mode csv', `.once ${out}`, 'SELECT * FROM claims'], (err) => {
     if (err) return res.status(500).send('Export failed');
     res.download(out);
   });
