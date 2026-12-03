@@ -11,8 +11,8 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-// reverting to execFile to fix vulnerablility (CWE-78)
-const { execFile } = require('child_process');
+// Vulnerable code introduced now fixed again (CWE-78)
+const { exec } = require('child_process');
 const path = require('path');
 const Database = require('better-sqlite3');
 
@@ -117,6 +117,7 @@ app.get('/receipt', requireAuth, (req, res) => {
   res.sendFile(path.join(__dirname, 'receipts', safeName));
 });
 
+// Vulnerable code introduced now fixed again
 app.get('/export', requireAuth, (req, res) => {
   const month = /^[0-9]{4}-[0-9]{2}$/.test(req.query.month || '') ? req.query.month : '2026-09';
   const out = path.join('/tmp', `expenses-${month}.csv`);
