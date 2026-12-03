@@ -1,0 +1,55 @@
+# .github/workflows/security.yml
+# Requirement 4 (demonstrating detection)
+
+name: security
+
+# Running on every pull request, on every push to main, and weekly on a schedule so that a new dependency advisory can appear against
+# code that hasn't changed
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1" # running every Monday at 06:00am
+
+# Setting reading permissions and write permissions not needed
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout v4, pinned to its current commit SHA
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0 # full git history is needed for Gitleaks to scan past commits
+
+      # actions/setup-node v4, pinned to its current commit SHA,
+      # Node 22 an LTS release is used as reliliable for better-sqlite3
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+
+      # Installing what package-lock.json specifies 
+      - run: npm ci
+
+      # Secret detection gate, fails the build if any findings are found with is no "warn" tier for this check
+      - name: Secrets (Gitleaks) — any finding fails
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # SAST gate, fails build if "error" ESLint rules in eslint.config.js fail, rules left at "warn" don't fail the build
+      - name: SAST gate (ESLint)
+        run: npx eslint .
+
+      # SCA gate, fails only on high/critical severity findings in runtime
+      - name: SCA gate (npm audit)
+        run: npm audit --audit-level=high --omit=dev
+
+      # Custom authorisation tests, any failure fails the build, a failing test breaks access-control policy
+      - name: Custom security tests
+        run: npm test
