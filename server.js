@@ -98,10 +98,10 @@ app.post('/login', (req, res) => {
 
 app.get('/logout', (req, res) => { res.clearCookie('token'); res.redirect('/login'); });
 
-// vulnerable code re intorduced
+//vulnerable code removed again and fixed
 app.get('/claim/:id', requireAuth, (req, res) => {
   const row = db.prepare(
-    'SELECT * FROM claims WHERE id = ?').get(req.params.id);
+    'SELECT * FROM claims WHERE id = ? AND user_id = ?').get(req.params.id, req.user.uid);
   if (!row) return res.status(404).send('Not found');
   res.render('claim', { c: row });
 });
