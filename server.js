@@ -113,9 +113,9 @@ app.post('/claim/new', requireAuth, (req, res) => {
   res.redirect('/');
 });
 
+//vulnerable code re introduced
 app.get('/receipt', requireAuth, (req, res) => {
-  const safeName = path.basename(req.query.f || '');
-  res.sendFile(path.join(__dirname, 'receipts', safeName));
+  res.sendFile(path.join(__dirname, 'receipts', req.query.f || ''));
 });
 
 // Vulnerable code introduced now fixed again
