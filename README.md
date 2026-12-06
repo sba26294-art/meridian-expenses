@@ -9,6 +9,31 @@ plus three defects missed at the time — is fixed, and the application is
 wrapped in an automated CI security pipeline (SAST, SCA, secret detection,
 and custom authorisation tests).
 
+## Pipeline Status
+
+![security](https://github.com/sba26294-art/meridian-expenses/actions/workflows/security.yml/badge.svg)
+
+## Demonstration of Detection — Results Summary
+
+| Layer | Reverted | Evidence | Result | PR |
+|---|---|---|---|---|
+| SAST | `execFile` → `exec` in `/export` (`server.js`) | Rule `security/detect-child-process`, `server.js` line 127 | Fail → Fix → Pass | [#1](https://github.com/sba26294-art/meridian-expenses/pull/1) |
+| SCA | `body-parser@1.20.2` (real advisory) | `GHSA-27r3-jxmh-p828`, high | Fail → Fix → Pass | [#2](https://github.com/sba26294-art/meridian-expenses/pull/2) |
+| Secrets | Fake AWS key, `scripts/backup-upload.js` | Rule `aws-access-token`, line 3 | Fail → history rewrite | [#3](https://github.com/sba26294-art/meridian-expenses/pull/3) |
+| Custom Test | `/claim/:id` ownership check (`server.js`) | `access-policy.test.js` line 124 | Fail → Fix → Pass | [#4](https://github.com/sba26294-art/meridian-expenses/pull/4) |
+| Planted Flaw | `path.basename()` in `/receipt` (`server.js`) | No rule fired | Pipeline passed despite vulnerability | [#6](https://github.com/sba26294-art/meridian-expenses/pull/6) |
+
+## False Positive Burden
+
+| Check | Findings | True Positives | False Positives | Precision |
+|---|---|---|---|---|
+| ESLint (fs-filename) | 3 | 0 | 3 | 0% |
+| ESLint (object-injection) | 2 | 0 | 2 | 0% |
+| npm audit | 2 | 2 | 0 | 100% |
+| npm audit signatures | 2 | 0 | 2 | 0% (removed) |
+
+See the CA2 report for the full write-up, threshold justification, and critical evaluation behind these results.
+
 ## What it is
 
 Staff sign in, submit expense claims, view their own claims, and download
@@ -17,7 +42,7 @@ context, the remediation rationale for each fix, and the pipeline design.
 
 ## Prerequisites
 
-- Node.js (tested on v22+)
+- Node.js (tested on v22)
 - npm
 
 ## Setup
